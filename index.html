@@ -332,12 +332,16 @@ button.count.full { background: var(--accent); border-color: var(--accent); colo
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .card-top h2 { margin: 0; }
 .card-top .btn { min-width: 44px; padding: 8px; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 14px; }
+.stats { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; margin: 0 0 14px; }
 .stats dt { font-size: 0.82rem; color: var(--muted); }
 .stats dd { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.15rem; }
 .bar { display: grid; grid-template-columns: 84px 1fr 62px; gap: 10px; align-items: center; padding: 5px 0; font-size: 0.94rem; }
 .bar .track { height: 10px; border-radius: 0 4px 4px 0; background: var(--line); overflow: hidden; }
 .bar .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.bar.miles { grid-template-columns: 84px 1fr 54px; }
+.three { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.three label { font-size: 0.88rem; color: var(--muted); }
+.three input { display: block; width: 100%; margin-top: 4px; }
 .bar .num { text-align: right; font-variant-numeric: tabular-nums; }
 .row { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--line); }
 .row small { display: block; color: var(--muted); font-size: 0.85rem; }
@@ -372,7 +376,7 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
 
 <header class="masthead">
   <h1>Dumbbell Hypertrophy Plan</h1>
-  <p class="standfirst">Two programs for dumbbells and a bench. Run the base routine, then swap in the chest block when you want to prioritise your chest. Tap a lift to log its sets.</p>
+  <p class="standfirst">Two programs for dumbbells and a bench. Run the base routine, then swap in the chest block when you want to prioritise your chest. Tap a lift to log its sets, or log a run under Run.</p>
   <dl class="targets">
     <div><dt>Protein</dt><dd>100&ndash;115 g/day</dd></div>
     <div><dt>Calories</dt><dd>+250&ndash;300</dd></div>
@@ -385,7 +389,8 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
 
 <nav class="tabs" aria-label="Program and progress">
   <a href="#base" id="tab-base">Base</a>
-  <a href="#chest" id="tab-chest">Chest block</a>
+  <a href="#chest" id="tab-chest">Chest</a>
+  <a href="#run" id="tab-run">Run</a>
   <a href="#progress" id="tab-progress">Progress</a>
 </nav>
 <div class="logbar" id="logbar"></div>
@@ -512,8 +517,9 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
   </ul>
 </div>
 
-<!-- ============ PROGRESS (drawn by the script) ============ -->
+<!-- ============ PROGRESS AND RUN (drawn by the script) ============ -->
 <div id="panel-progress" hidden></div>
+<div id="panel-run" hidden></div>
 
 <footer class="fine">
   <p>Demo links were found through search and not opened to verify, so one may point at the wrong variation. Rep ranges and set counts follow the evidence review in this project; the easy week and the calorie target are standard coaching practice rather than trial findings.</p>
@@ -560,6 +566,7 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
   const JOINTS = ["shoulder", "elbow", "wrist", "back", "hip", "knee", "ankle"];
   const SLEEP = [[5, "5 or less"], [6, "6"], [7, "7"], [8, "8"], [9, "9+"]];
   const TAPE = [["chest", "Chest"], ["arm", "Upper arm"], ["thigh", "Thigh"]];
+  const EFFORT = ["easy", "moderate", "hard"];
   const HARD_MAX = 2;          // 0-2 reps left counts as a hard set, 3+ does not
   const BACKUP_DAYS = 84;      // check-ins carry 12 weeks of sessions; the backup file carries everything
 
@@ -598,9 +605,10 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
   function toast(msg) { $("toast").textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 5000); }
 
   /* ---------- Storage ----------
-     sessions: [{ d, day, sleep, pain: [], lifts: { key: [[lb, reps, left], ...] } }], weights: { d: lb }, tape: { d: { chest, arm, thigh } } */
+     sessions: [{ d, day, sleep, pain: [], lifts: { key: [[lb, reps, left], ...] } }], weights: { d: lb }, tape: { d: { chest, arm, thigh } },
+     runs: [{ d, mi, sec, effort }]. Fields added later get their default from emptyLog, so older logs still load. */
   const KEY = "lift-log-v1";
-  const emptyLog = () => ({ v: 1, sessions: [], weights: {}, tape: {} });
+  const emptyLog = () => ({ v: 1, sessions: [], weights: {}, tape: {}, runs: [] });
   function load() {
     let raw = null;
     try {
@@ -694,6 +702,15 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
     const first = weeks.find((w) => dayNum(last.week) - dayNum(w.week) <= 28);
     return first === last ? null : { perWeek: (last.avg - first.avg) / ((dayNum(last.week) - dayNum(first.week)) / 7), since: first.week };
   }
+  const runsIn = (week) => log.runs.filter((x) => x.d >= week && x.d < plus(week, 7)).sort(byDate);
+  const miles = (runs) => runs.reduce((n, x) => n + x.mi, 0);
+  const r2 = (n) => String(Math.round(n * 100) / 100);
+  function clock(sec) {
+    const n = Math.round(sec), hr = Math.floor(n / 3600), min = Math.floor(n / 60) % 60;
+    return (hr ? hr + ":" + pad(min) : min) + ":" + pad(n % 60);
+  }
+  const pace = (sec, mi) => clock(sec / mi) + "/mi";
+  const runText = (x) => r2(x.mi) + " mi in " + clock(x.sec);
   const setText = (y) => (y[0] ? r1(y[0]) + " lb × " : "bodyweight × ") + y[1];
   const leftText = (n) => (n === 3 ? "3+" : n) + " left";
   function setsText(sets) {
@@ -709,6 +726,7 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
         .concat(Object.entries(x.lifts).map(([ex, sets]) => ex + "=" + sets.map((y) => y[0] + "x" + y[1] + "@" + y[2]).join(",")))
         .filter(Boolean).join(" ") + ";");
     });
+    log.runs.filter((x) => x.d >= from).sort(byDate).forEach((x) => out.push("R " + x.d + " mi=" + x.mi + " sec=" + x.sec + " effort=" + x.effort + ";"));
     Object.keys(log.weights).sort().forEach((d) => out.push("W " + d + " " + log.weights[d] + ";"));
     Object.keys(log.tape).sort().forEach((d) => out.push("T " + d + " " + Object.entries(log.tape[d]).map((p) => p.join("=")).join(" ") + ";"));
     out.push("END LIFT BACKUP");
@@ -717,12 +735,17 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
   function parseBackup(text) {
     const got = emptyLog();
     const num = (v, lo, hi) => { const n = Number(v); return v !== "" && isFinite(n) && n >= lo && n <= hi ? n : null; };
-    for (const m of text.matchAll(/\b([SWT])\s+(\d{4}-\d\d-\d\d)\s+([^;]*);/g)) {
+    for (const m of text.matchAll(/\b([SWTR])\s+(\d{4}-\d\d-\d\d)\s+([^;]*);/g)) {
       const [, kind, d, rest] = m;
       if (!validDate(d)) { continue; }
       const words = rest.trim().split(/\s+/);
       if (kind === "W") { const lb = num(words[0], 50, 600); if (lb) { got.weights[d] = lb; } continue; }
       const pairs = words.filter((w) => w.includes("=")).map((w) => w.split("="));
+      if (kind === "R") {
+        const o = Object.fromEntries(pairs), mi = num(o.mi || "", 0.01, 200), sec = num(o.sec || "", 1, 172800);
+        if (mi && sec && EFFORT.includes(o.effort)) { got.runs.push({ d, mi, sec, effort: o.effort }); }
+        continue;
+      }
       if (kind === "T") {
         const t = {};
         pairs.forEach(([k, v]) => { const n = num(v, 1, 100); if (n && TAPE.some((x) => x[0] === k)) { t[k] = n; } });
@@ -747,6 +770,8 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
   function mergeBackup(got) {
     let n = 0;
     got.sessions.forEach((x) => { if (!log.sessions.some((y) => y.d === x.d && y.day === x.day)) { log.sessions.push(x); n++; } });
+    const had = new Set(log.runs.map((x) => x.d + x.mi + "/" + x.sec));
+    got.runs.forEach((x) => { if (!had.has(x.d + x.mi + "/" + x.sec)) { log.runs.push(x); n++; } });
     ["weights", "tape"].forEach((k) => Object.keys(got[k]).forEach((d) => { if (!(d in log[k])) { log[k][d] = got[k][d]; n++; } }));
     return n;
   }
@@ -756,6 +781,8 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
     if (st.sessions.length) {
       out.push("Hard sets (planned): " + MUSCLES.map(([k, n]) => n + " " + r1(st.muscles[k].hard) + (st.muscles[k].logged > st.muscles[k].hard ? " of " + r1(st.muscles[k].logged) + " logged" : "") + " (" + r1(st.muscles[k].planned) + ")").join(", "));
     }
+    const runs = runsIn(st.week);
+    out.push("Runs: " + (runs.length ? runs.length + ", " + r2(miles(runs)) + " mi - " + runs.map((x) => fmt(x.d) + " " + runText(x) + " (" + pace(x.sec, x.mi) + ", " + x.effort + ")").join("; ") : "none"));
     const slept = st.all.filter((x) => x.sleep);
     if (slept.length) { out.push("Sleep before sessions: " + slept.map((x) => (x.sleep === 5 ? "5 or less" : x.sleep === 9 ? "9+" : x.sleep)).join(", ") + " h"); }
     const asked = st.all.filter((x) => x.pain);
@@ -777,13 +804,21 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
     out.push("", "BODYWEIGHT");
     out.push(ww.length ? ww.slice(-5).map((w) => "week of " + fmt(w.week) + " " + r1(w.avg) + " lb (" + w.n + " weigh-in" + (w.n === 1 ? "" : "s") + ")").join(", ") : "None logged yet");
     if (rate) { out.push("Trend: " + signedRate(rate) + " since the week of " + fmt(rate.since)); }
+    if (log.runs.length) { out.push("", "RUNNING, miles a week", mileWeeks(5).map((w) => "week of " + fmt(w.week) + " " + r2(w.mi)).join(", ")); }
     out.push("", "TAPE (inches)");
     const td = Object.keys(log.tape).sort();
     out.push(td.length ? td.slice(-4).map((d) => fmt(d) + ": " + TAPE.filter(([k]) => log.tape[d][k]).map(([k, n]) => n.toLowerCase() + " " + log.tape[d][k]).join(", ")).join("\n") : "None logged yet");
     const from = plus(now, -BACKUP_DAYS);
-    if (log.sessions.some((x) => x.d < from)) { out.push("", "Backup below holds sessions from the last 12 weeks. Older ones are in earlier check-ins."); }
+    if (log.sessions.concat(log.runs).some((x) => x.d < from)) { out.push("", "Backup below holds sessions and runs from the last 12 weeks. Older ones are in earlier check-ins."); }
     out.push("", backupText(from));
     return out.join("\n");
+  }
+  // Every week from the first run on, so weeks off show as zero.
+  function mileWeeks(max) {
+    if (!log.runs.length) { return []; }
+    const out = [], first = monday(log.runs.reduce((a, x) => (x.d < a ? x.d : a), today()));
+    for (let w = monday(today()); w >= first && out.length < max; w = plus(w, -7)) { out.unshift({ week: w, mi: miles(runsIn(w)) }); }
+    return out;
   }
   const signedRate = (r) => (r.perWeek > 0 ? "+" : "") + (Math.round(r.perWeek * 100) / 100) + " lb a week";
 
@@ -795,13 +830,13 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
     if (!x && make) { x = { d: logDate, day, lifts: {} }; log.sessions.push(x); }
     return x;
   };
-  function setDate(d) { logDate = validDate(d) && d <= today() ? d : today(); open = null; editing = null; drafts = {}; renderAll(); }
+  function setDate(d) { logDate = validDate(d) && d <= today() ? d : today(); open = null; editing = null; drafts = {}; runEdit = null; runDraft = null; renderAll(); }
 
   function renderLogbar() {
     const bar = $("logbar"), past = isPast();
     bar.className = "logbar" + (past ? " past" : "");
     const weekday = new Date(dayNum(logDate) * 864e5).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
-    const program = current === "progress" ? null : current;
+    const program = DAYS[current[0] + "A"] ? current : null;
     const due = program && programDays(program).find((d) => d.weekday === weekday);
     bar.replaceChildren(
       h("label", { for: "logdate" }, past ? "Logging a past day" : "Logging today"),
@@ -927,6 +962,7 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
       h("dl", { class: "stats" },
         h("div", {}, h("dt", {}, "Sessions"), h("dd", {}, st.doneDays + " of " + st.target)),
         h("div", {}, h("dt", {}, "Weigh-ins"), h("dd", {}, st.weighIns + " of 3")),
+        h("div", {}, h("dt", {}, "Miles run"), h("dd", {}, r2(miles(runsIn(wk))))),
         h("div", {}, h("dt", {}, "Program"), h("dd", {}, st.program === "chest" ? "Chest" : "Base"))),
       MUSCLES.map(([k, name]) => { const m = st.muscles[k]; return h("div", { class: "bar" }, h("span", {}, name),
         h("div", { class: "track" }, h("div", { class: "fill", style: "width:" + Math.min(100, m.planned ? m.hard / m.planned * 100 : 0) + "%" })),
@@ -1029,7 +1065,7 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
     const paste = h("textarea", { "aria-label": "Backup to restore", placeholder: "Paste a check-in or backup here" });
     const file = h("input", { type: "file", accept: ".txt,text/plain", hidden: true, onchange: async () => { if (file.files[0]) { paste.value = await file.files[0].text(); restore(); } } });
     function restore() {
-      const got = parseBackup(paste.value), found = got.sessions.length + Object.keys(got.weights).length + Object.keys(got.tape).length;
+      const got = parseBackup(paste.value), found = got.sessions.length + got.runs.length + Object.keys(got.weights).length + Object.keys(got.tape).length;
       if (!found) { return toast("No backup found in that text."); }
       const n = mergeBackup(got);
       if (save()) { renderAll(); toast(!n ? "Everything in that backup is already here." : "Restored " + n + (n === 1 ? " entry." : " entries.") + (n < found ? " The rest were already here." : "")); }
@@ -1053,8 +1089,56 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
     if (!$("panel-progress").hidden) { w.draw(); }
   }
 
+  /* ---------- Running ---------- */
+  let runEdit = null, runDraft = null;
+  function runCard() {
+    if (!runDraft) { runDraft = runEdit ? { mi: String(runEdit.mi), min: String(Math.floor(runEdit.sec / 60)), sec: pad(runEdit.sec % 60) } : { mi: "", min: "", sec: "" }; }
+    const paceLine = h("p", { class: "note", "aria-live": "polite" });
+    const read = () => {
+      const n = (v) => (v.trim() === "" ? 0 : Number(v.replace(",", ".")));
+      const mi = n(runDraft.mi), min = n(runDraft.min), sec = n(runDraft.sec);
+      return { mi: mi > 0 && mi <= 200 ? mi : 0, sec: min >= 0 && min <= 2000 && sec >= 0 && sec < 60 ? Math.round(min * 60 + sec) : 0 };
+    };
+    const showPace = () => { const v = read(); paceLine.textContent = v.mi && v.sec ? "Pace: " + pace(v.sec, v.mi) : "Pace shows once you enter distance and time."; };
+    const field = (k, label, mode) => h("label", { for: "run-" + k }, label,
+      h("input", { class: "field", id: "run-" + k, inputmode: mode, autocomplete: "off", value: runDraft[k], oninput: (e) => { runDraft[k] = e.target.value; showPace(); } }));
+    const done = (msg) => { runEdit = null; runDraft = null; if (save()) { toast(msg); } renderRun(); };
+    const saveRun = (effort) => () => {
+      const v = read();
+      if (!v.mi) { return toast("Enter the distance in miles first."); }
+      if (!v.sec) { return toast("Enter the time first, with seconds under 60."); }
+      const x = { d: logDate, mi: v.mi, sec: v.sec, effort };
+      if (runEdit) { log.runs[log.runs.indexOf(runEdit)] = x; } else { log.runs.push(x); }
+      done("Saved " + runText(x) + " for " + when() + ".");
+    };
+    showPace();
+    return h("section", { class: "card" }, h("h2", {}, runEdit ? "Edit run" : "Log a run"),
+      h("div", { class: "three" }, field("mi", "Distance (miles)", "decimal"), field("min", "Minutes", "numeric"), field("sec", "Seconds", "numeric")),
+      paceLine,
+      h("div", { role: "group", "aria-label": "How hard it felt" }, h("p", {}, "How hard did it feel? Tap to " + (runEdit ? "update" : "save") + "."),
+        h("div", { class: "chips even" }, EFFORT.map((k) => h("button", { type: "button", class: "btn", "aria-pressed": runEdit ? String(runEdit.effort === k) : null, onclick: saveRun(k) }, k[0].toUpperCase() + k.slice(1))))),
+      runEdit ? h("div", { class: "chips", style: "margin-top:8px" },
+        h("button", { type: "button", class: "btn", onclick: () => setDate(today()) }, "Cancel"),
+        h("button", { type: "button", class: "btn quiet", onclick: () => { log.runs.splice(log.runs.indexOf(runEdit), 1); done("Run deleted."); } }, "Delete run")) : "");
+  }
+  function renderRun() {
+    const weeks = mileWeeks(8).reverse(), most = Math.max(...weeks.map((w) => w.mi), 0.01);
+    const runs = log.runs.slice().sort(byDate).reverse();
+    const row = (x) => h("button", { type: "button", class: "row", onclick: () => { setDate(x.d); runEdit = x; runDraft = null; renderRun(); window.scrollTo(0, $("logbar").offsetTop - 70); } },
+      h("span", {}, runText(x), h("small", {}, fmt(x.d, true) + ", " + x.effort)), h("span", { class: "val" }, pace(x.sec, x.mi)));
+    $("panel-run").replaceChildren(runCard(),
+      h("section", { class: "card" }, h("h2", {}, "Miles a week"),
+        weeks.length ? weeks.map((w) => h("div", { class: "bar miles" }, h("span", {}, w.week === monday(today()) ? "This week" : fmt(w.week)),
+          h("div", { class: "track" }, h("div", { class: "fill", style: "width:" + w.mi / most * 100 + "%" })), h("span", { class: "num" }, r2(w.mi)))) :
+          h("p", { class: "note", style: "margin:0" }, "Your weekly mileage will show here once you log a run.")));
+    if (runs.length) {
+      $("panel-run").append(h("section", { class: "card" }, h("h2", {}, "Past runs"), h("p", { class: "note" }, "Tap one to fix or delete it."), runs.slice(0, 8).map(row),
+        runs.length > 8 ? h("details", { class: "more" }, h("summary", {}, "Show " + (runs.length - 8) + " more"), runs.slice(8).map(row)) : ""));
+    }
+  }
+
   /* ---------- Tabs ---------- */
-  const TABS = ["base", "chest", "progress"];
+  const TABS = ["base", "chest", "run", "progress"];
   let current = "base";
   function show(name) {
     current = TABS.includes(name) ? name : programFor(monday(today()));
@@ -1064,6 +1148,7 @@ textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospac
     });
     renderLogbar();
     if (current === "progress") { renderProgress(); }
+    if (current === "run") { renderRun(); }
   }
   function renderAll() { Object.keys(DAYS).forEach(renderDay); show(current); }
 
