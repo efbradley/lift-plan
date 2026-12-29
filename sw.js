@@ -1,5 +1,5 @@
 /* Cache-first for the app shell, so the plan opens with no signal in the gym. */
-var CACHE = "gym-plan-v2";
+var CACHE = "gym-plan-v3";
 var SHELL = [
   "./",
   "./index.html",
