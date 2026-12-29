@@ -1,7 +1,7 @@
 {
   "name": "Dumbbell Hypertrophy Plan",
   "short_name": "Lift",
-  "description": "Four-day dumbbell base routine and a chest specialisation block, with form cues, demo links and daily tick-boxes.",
+  "description": "Four-day dumbbell base routine and a chest specialisation block, with form cues, demo links and a training log.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

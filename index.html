@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dumbbell Hypertrophy Plan</title>
-<meta name="claude:search" content="A personal dumbbell-and-bench training plan with two switchable programs: a four-day upper/lower base routine and a six-to-eight week chest specialisation block. Every exercise lists sets, reps, a form cue and a link to a video demonstration. Includes week-by-week progression rules, daily protein and calorie targets, and tick-boxes to track the current session. Reads like a printed gym card or a training logbook page.">
+<meta name="claude:search" content="A personal dumbbell-and-bench training plan with two switchable programs: a four-day upper/lower base routine and a six-to-eight week chest specialisation block. Every exercise lists sets, reps, a form cue and a link to a video demonstration. Includes week-by-week progression rules, daily protein and calorie targets, and a log of sets, bodyweight and tape measurements that stays on the phone. Reads like a printed gym card or a training logbook page.">
 <meta name="theme-color" content="#0d5a57" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111413" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,6 +29,7 @@
   --line: #d4d8d1;
   --accent: #0d5a57;
   --accent-soft: #dcebe8;
+  --on-accent: #ffffff;
   --flag: #9c3f1b;
   --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
@@ -44,6 +45,7 @@
     --line: #2b312f;
     --accent: #58cfbe;
     --accent-soft: #15302d;
+    --on-accent: #10201e;
     --flag: #e08457;
     color-scheme: dark;
   }
@@ -57,6 +59,7 @@
   --line: #2b312f;
   --accent: #58cfbe;
   --accent-soft: #15302d;
+  --on-accent: #10201e;
   --flag: #e08457;
   color-scheme: dark;
 }
@@ -138,14 +141,12 @@ nav.tabs a {
 nav.tabs a[aria-current="page"] {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--surface);
+  color: var(--on-accent);
 }
 nav.tabs a:focus-visible, a:focus-visible, button:focus-visible, label:focus-within {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-:root[data-theme="dark"] nav.tabs a[aria-current="page"],
-:root:not([data-theme="light"]) nav.tabs a[aria-current="page"] { color: #10201e; }
 
 .panel-note {
   margin: 20px 0 0;
@@ -194,38 +195,12 @@ ul.lifts > li { border-bottom: 1px solid var(--line); }
 ul.lifts > li:last-child { border-bottom: 0; }
 
 .lift { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; }
-.lift input[type="checkbox"] {
-  appearance: none;
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  margin: 2px 0 0;
-  border: 1.5px solid var(--line);
-  border-radius: 4px;
-  background: var(--sunk);
-  cursor: pointer;
-}
-.lift input[type="checkbox"]:checked {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.lift input[type="checkbox"]:checked::after {
-  content: "";
-  display: block;
-  width: 5px;
-  height: 10px;
-  margin: 3px auto 0;
-  border: solid var(--surface);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
 .lift-body { flex: 1 1 auto; min-width: 0; }
 .lift-name {
   font-weight: 600;
   display: block;
   line-height: 1.3;
 }
-.lift input:checked ~ .lift-body .lift-name { color: var(--muted); text-decoration: line-through; }
 .cue { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
 .cue.failure { color: var(--flag); }
 .reps {
@@ -273,15 +248,13 @@ ol.phases li::before {
   height: 22px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--surface);
+  color: var(--on-accent);
   font-family: var(--display);
   font-weight: 600;
   font-size: 0.78rem;
   line-height: 22px;
   text-align: center;
 }
-:root[data-theme="dark"] ol.phases li::before,
-:root:not([data-theme="light"]) ol.phases li::before { color: #10201e; }
 ol.phases b { font-weight: 600; display: block; }
 ol.phases span { color: var(--muted); font-size: 0.94rem; }
 
@@ -297,17 +270,95 @@ footer.fine {
   font-size: 0.85rem;
 }
 footer.fine p { margin: 0 0 8px; }
-button.reset {
-  font-family: var(--body);
-  font-size: 0.85rem;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 6px 11px;
-  cursor: pointer;
+/* ---------- Tracking ---------- */
+section.day { scroll-margin-top: 76px; } /* clear the sticky tabs */
+.logbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0 0; font-size: 0.94rem; }
+.logbar label { color: var(--muted); }
+.logbar .jump { margin-left: auto; }
+.logbar.past { color: var(--flag); }
+.logbar.past label { color: var(--flag); font-weight: 600; }
+input.field, .logbar input {
+  font-family: var(--display); font-weight: 600; font-size: 1rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 5px;
+  min-height: 44px; padding: 6px 10px; font-variant-numeric: tabular-nums;
 }
-button.reset:hover { color: var(--ink); }
+input.field:focus-visible, .logbar input:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.btn {
+  font-family: var(--display); font-weight: 600; font-size: 0.92rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 5px;
+  min-height: 44px; padding: 8px 14px; cursor: pointer; touch-action: manipulation;
+}
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+button.btn.wide { width: 100%; }
+button.btn.quiet { border-color: transparent; background: none; color: var(--flag); }
+
+.lift { cursor: pointer; }
+button.count {
+  flex: 0 0 auto; min-width: 44px; height: 32px; margin: 0; padding: 0 6px;
+  border: 1.5px solid var(--line); border-radius: 5px; background: var(--sunk); color: var(--muted);
+  font-family: var(--display); font-weight: 600; font-size: 0.88rem; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+button.count.some { border-color: var(--accent); color: var(--accent); }
+button.count.full { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.logger, .session-check { padding: 12px 16px 16px; background: var(--sunk); border-top: 1px solid var(--line); }
+.logger p, .session-check p, .card p { margin: 0 0 10px; }
+.note { color: var(--muted); font-size: 0.88rem; }
+.logger .up { color: var(--accent); font-weight: 600; font-size: 0.94rem; }
+.logger .err { color: var(--flag); font-weight: 600; margin: 10px 0 0; }
+.setline {
+  display: flex; gap: 12px; width: 100%; min-height: 44px; align-items: center; text-align: left;
+  background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); padding: 6px 4px;
+  font-family: var(--body); font-size: 1rem; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.setline.editing { background: var(--accent-soft); }
+.setline span:first-child { color: var(--muted); }
+.setline span:last-child { margin-left: auto; color: var(--accent); font-size: 0.88rem; }
+.entry { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.entry .cap, .session-check .cap { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 4px; }
+.stepper { display: flex; }
+.stepper button { flex: 0 0 44px; padding: 0; font-size: 1.2rem; }
+.stepper button:first-child { border-radius: 5px 0 0 5px; }
+.stepper button:last-child { border-radius: 0 5px 5px 0; }
+.stepper input { flex: 1 1 0; width: 0; min-width: 0; border-radius: 0; border-left: 0; border-right: 0; text-align: center; padding: 6px 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips.even button { flex: 1 1 0; padding: 8px 4px; }
+.logger .chips, .session-check .chips { margin-bottom: 12px; }
+.logger .rir { margin-top: 14px; }
+.logger .rir .chips { margin: 4px 0 0; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; margin-top: 20px; padding: 14px 16px 16px; }
+.card h2 { font-family: var(--display); font-size: 1.1rem; margin: 0 0 10px; letter-spacing: -0.01em; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.card-top h2 { margin: 0; }
+.card-top .btn { min-width: 44px; padding: 8px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 14px; }
+.stats dt { font-size: 0.82rem; color: var(--muted); }
+.stats dd { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.15rem; }
+.bar { display: grid; grid-template-columns: 84px 1fr 62px; gap: 10px; align-items: center; padding: 5px 0; font-size: 0.94rem; }
+.bar .track { height: 10px; border-radius: 0 4px 4px 0; background: var(--line); overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.bar .num { text-align: right; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--line); }
+.row small { display: block; color: var(--muted); font-size: 0.85rem; }
+.row .val { text-align: right; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+button.row { width: 100%; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-height: 48px; }
+.inline-form { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+.inline-form label { flex: 1 1 0; min-width: 0; font-size: 0.88rem; color: var(--muted); }
+.inline-form input { display: block; width: 100%; margin-top: 4px; }
+.chart svg { display: block; width: 100%; touch-action: pan-y; }
+.chart text { font-family: var(--body); font-size: 12px; fill: var(--muted); }
+.key { display: flex; gap: 16px; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+.key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--accent); }
+.key i.day { width: 7px; height: 7px; background: var(--muted); opacity: .55; }
+details.more { margin-top: 12px; }
+details.more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); }
+textarea { width: 100%; min-height: 140px; font: 13px/1.4 ui-monospace, monospace; color: var(--ink); background: var(--sunk); border: 1px solid var(--line); border-radius: 5px; padding: 8px; margin-bottom: 8px; }
+#toast {
+  position: fixed; left: 16px; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 10; max-width: 480px; margin: 0 auto;
+  background: var(--ink); color: var(--bg); border-radius: 6px; padding: 12px 16px; text-align: center;
+}
+#toast:empty { display: none; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 420px) {
@@ -321,7 +372,7 @@ button.reset:hover { color: var(--ink); }
 
 <header class="masthead">
   <h1>Dumbbell Hypertrophy Plan</h1>
-  <p class="standfirst">Two programs for dumbbells and a bench. Run the base routine, then swap in the chest block when you want to prioritise your chest. Tick boxes clear each day.</p>
+  <p class="standfirst">Two programs for dumbbells and a bench. Run the base routine, then swap in the chest block when you want to prioritise your chest. Tap a lift to log its sets.</p>
   <dl class="targets">
     <div><dt>Protein</dt><dd>100&ndash;115 g/day</dd></div>
     <div><dt>Calories</dt><dd>+250&ndash;300</dd></div>
@@ -332,58 +383,60 @@ button.reset:hover { color: var(--ink); }
   </dl>
 </header>
 
-<nav class="tabs" aria-label="Choose a program">
-  <a href="#base" id="tab-base">Base routine &middot; 4 days</a>
-  <a href="#chest" id="tab-chest">Chest block &middot; 6&ndash;8 wks</a>
+<nav class="tabs" aria-label="Program and progress">
+  <a href="#base" id="tab-base">Base</a>
+  <a href="#chest" id="tab-chest">Chest block</a>
+  <a href="#progress" id="tab-progress">Progress</a>
 </nav>
+<div class="logbar" id="logbar"></div>
 
 <!-- ============ BASE ROUTINE ============ -->
 <div id="panel-base">
   <p class="panel-note"><strong>Mon, Tue, Thu, Fri.</strong> About 10&ndash;14 hard sets per muscle each week, which is the range with the best evidence behind it. Stop every set 1&ndash;2 reps short of failure once you know the movements.</p>
 
-  <section class="day">
+  <section class="day" data-day="bA">
     <div class="day-head"><h2>Upper A</h2><span>Monday</span></div>
     <ul class="lifts">
-      <li><label class="lift"><input type="checkbox" data-id="bA1"><span class="lift-body"><span class="lift-name">Flat DB bench press</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bA2"><span class="lift-body"><span class="lift-name">One-arm DB row</span><span class="cue">Each side</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-single-arm-row" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bA3"><span class="lift-body"><span class="lift-name">DB pullover</span><span class="cue">Stretches chest and lats</span><a class="demo" href="https://www.muscleandstrength.com/exercises/dumbbell-pullover.html" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bA4"><span class="lift-body"><span class="lift-name">Incline DB curl</span><span class="cue">Let the arm hang behind you for the stretch</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-curl" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bA5"><span class="lift-body"><span class="lift-name">Overhead DB triceps extension</span><span class="cue">Deep stretch at the bottom</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-seated-overhead-tricep-extension" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bA6"><span class="lift-body"><span class="lift-name">Lateral raise</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-lateral-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 12&ndash;20</span></label></li>
+      <li data-ex="flat-press"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Flat DB bench press</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></div></li>
+      <li data-ex="one-arm-row"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">One-arm DB row</span><span class="cue">Each side</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-single-arm-row" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></div></li>
+      <li data-ex="pullover"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">DB pullover</span><span class="cue">Stretches chest and lats</span><a class="demo" href="https://www.muscleandstrength.com/exercises/dumbbell-pullover.html" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="incline-curl"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Incline DB curl</span><span class="cue">Let the arm hang behind you for the stretch</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-curl" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;15</span></div></li>
+      <li data-ex="overhead-ext"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Overhead DB triceps extension</span><span class="cue">Deep stretch at the bottom</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-seated-overhead-tricep-extension" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;15</span></div></li>
+      <li data-ex="lateral-raise"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Lateral raise</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-lateral-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 12&ndash;20</span></div></li>
     </ul>
   </section>
 
-  <section class="day">
+  <section class="day" data-day="bB">
     <div class="day-head"><h2>Lower A</h2><span>Tuesday</span></div>
     <ul class="lifts">
-      <li><label class="lift"><input type="checkbox" data-id="bB1"><span class="lift-body"><span class="lift-name">Goblet squat</span><span class="cue">Heels on a plate or book if you can</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-goblet-squat" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;20</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bB2"><span class="lift-body"><span class="lift-name">DB Romanian deadlift</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-romanian-deadlift" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bB3"><span class="lift-body"><span class="lift-name">Bulgarian split squat</span><span class="cue">Rear foot on the bench, each leg</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bulgarian-split-squat" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bB4"><span class="lift-body"><span class="lift-name">Single-leg calf raise</span><span class="cue">Off a step so the heel drops below the edge</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-single-leg-calf-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;20</span></label></li>
+      <li data-ex="goblet-squat"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Goblet squat</span><span class="cue">Heels on a plate or book if you can</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-goblet-squat" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;20</span></div></li>
+      <li data-ex="rdl"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">DB Romanian deadlift</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-romanian-deadlift" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></div></li>
+      <li data-ex="split-squat"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Bulgarian split squat</span><span class="cue">Rear foot on the bench, each leg</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bulgarian-split-squat" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 8&ndash;15</span></div></li>
+      <li data-ex="single-calf"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Single-leg calf raise</span><span class="cue">Off a step so the heel drops below the edge</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-single-leg-calf-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;20</span></div></li>
     </ul>
   </section>
 
-  <section class="day">
+  <section class="day" data-day="bC">
     <div class="day-head"><h2>Upper B</h2><span>Thursday</span></div>
     <ul class="lifts">
-      <li><label class="lift"><input type="checkbox" data-id="bC1"><span class="lift-body"><span class="lift-name">Incline DB press</span><span class="cue">Bench at about 30&deg;</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bC2"><span class="lift-body"><span class="lift-name">Chest-supported DB row</span><span class="cue">Lie face down on the incline bench</span><a class="demo" href="https://www.muscleandstrength.com/exercises/incline-bench-two-arm-dumbbell-row.html" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bC3"><span class="lift-body"><span class="lift-name">Seated DB shoulder press</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-seated-overhead-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bC4"><span class="lift-body"><span class="lift-name">DB fly</span><span class="cue">Deep stretch, moderate weight, lower slowly</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-chest-fly" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bC5"><span class="lift-body"><span class="lift-name">Hammer curl</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-hammer-curl" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bC6"><span class="lift-body"><span class="lift-name">Lying DB skull crusher</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-skullcrusher" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bC7"><span class="lift-body"><span class="lift-name">Lateral raise</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-lateral-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 12&ndash;20</span></label></li>
+      <li data-ex="incline-press"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Incline DB press</span><span class="cue">Bench at about 30&deg;</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></div></li>
+      <li data-ex="supported-row"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Chest-supported DB row</span><span class="cue">Lie face down on the incline bench</span><a class="demo" href="https://www.muscleandstrength.com/exercises/incline-bench-two-arm-dumbbell-row.html" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></div></li>
+      <li data-ex="shoulder-press"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Seated DB shoulder press</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-seated-overhead-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 8&ndash;15</span></div></li>
+      <li data-ex="fly"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">DB fly</span><span class="cue">Deep stretch, moderate weight, lower slowly</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-chest-fly" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="hammer-curl"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Hammer curl</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-hammer-curl" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="skull-crusher"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Lying DB skull crusher</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-skullcrusher" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="lateral-raise"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Lateral raise</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-lateral-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 12&ndash;20</span></div></li>
     </ul>
   </section>
 
-  <section class="day">
+  <section class="day" data-day="bD">
     <div class="day-head"><h2>Lower B</h2><span>Friday</span></div>
     <ul class="lifts">
-      <li><label class="lift"><input type="checkbox" data-id="bD1"><span class="lift-body"><span class="lift-name">Bulgarian split squat</span><span class="cue">Each leg</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bulgarian-split-squat" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bD2"><span class="lift-body"><span class="lift-name">Single-leg RDL</span><span class="cue">Each leg</span><a class="demo" href="https://musclewiki.com/exercise/single-legged-romanian-deadlifts" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;12</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bD3"><span class="lift-body"><span class="lift-name">DB leg curl</span><span class="cue">Dumbbell between your feet, lying on the bench. Start light</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-leg-curl" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bD4"><span class="lift-body"><span class="lift-name">Step-ups onto the bench</span><span class="cue">Each leg</span><a class="demo" href="https://www.muscleandstrength.com/exercises/dumbbell-step-up.html" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="bD5"><span class="lift-body"><span class="lift-name">Calf raise</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-calf-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;20</span></label></li>
+      <li data-ex="split-squat"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Bulgarian split squat</span><span class="cue">Each leg</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bulgarian-split-squat" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></div></li>
+      <li data-ex="single-rdl"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Single-leg RDL</span><span class="cue">Each leg</span><a class="demo" href="https://musclewiki.com/exercise/single-legged-romanian-deadlifts" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;12</span></div></li>
+      <li data-ex="leg-curl"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">DB leg curl</span><span class="cue">Dumbbell between your feet, lying on the bench. Start light</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-leg-curl" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="step-up"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Step-ups onto the bench</span><span class="cue">Each leg</span><a class="demo" href="https://www.muscleandstrength.com/exercises/dumbbell-step-up.html" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="calf-raise"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Calf raise</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-calf-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 10&ndash;20</span></div></li>
     </ul>
   </section>
 
@@ -409,30 +462,36 @@ button.reset:hover { color: var(--ink); }
 <div id="panel-chest" hidden>
   <p class="panel-note"><strong>Run this for 6&ndash;8 weeks, then go back to the base routine for 4&ndash;6 weeks.</strong> Chest goes to 14&ndash;18 hard sets a week across three sessions. To make room, cut your other upper-body muscles to 6&ndash;8 sets a week. Leg days stay exactly as they are in the base routine.</p>
 
-  <section class="day">
+  <section class="day" data-day="cA">
     <div class="day-head"><h2>Upper A &middot; chest priority</h2><span>Monday</span></div>
     <ul class="lifts">
-      <li><label class="lift"><input type="checkbox" data-id="cA1"><span class="lift-body"><span class="lift-name">Incline DB press</span><span class="cue">Bench at about 30&deg;, best upper-chest builder</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="cA2"><span class="lift-body"><span class="lift-name">Flat DB bench press</span><span class="cue">Elbows 45&ndash;60&deg; from your body, not flared</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="cA3"><span class="lift-body"><span class="lift-name">DB fly</span><span class="cue failure">Last set to failure</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-chest-fly" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="cA4"><span class="lift-body"><span class="lift-name">Back, arms and side delts</span><span class="cue">Keep at 2 sets each, maintenance only</span></span><span class="reps">2 each</span></label></li>
+      <li data-ex="incline-press"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Incline DB press</span><span class="cue">Bench at about 30&deg;, best upper-chest builder</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></div></li>
+      <li data-ex="flat-press"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Flat DB bench press</span><span class="cue">Elbows 45&ndash;60&deg; from your body, not flared</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></div></li>
+      <li data-ex="fly"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">DB fly</span><span class="cue failure">Last set to failure</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-chest-fly" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="one-arm-row"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">One-arm DB row</span><span class="cue">Maintenance only</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-single-arm-row" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 8&ndash;15</span></div></li>
+      <li data-ex="incline-curl"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Incline DB curl</span><span class="cue">Maintenance only</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-curl" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="overhead-ext"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Overhead DB triceps extension</span><span class="cue">Maintenance only</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-seated-overhead-tricep-extension" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="lateral-raise"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Lateral raise</span><span class="cue">Maintenance only</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-lateral-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 12&ndash;20</span></div></li>
     </ul>
   </section>
 
-  <section class="day">
+  <section class="day" data-day="cB">
     <div class="day-head"><h2>Chest only</h2><span>Wednesday &middot; 20&ndash;25 min</span></div>
     <ul class="lifts">
-      <li><label class="lift"><input type="checkbox" data-id="cB1"><span class="lift-body"><span class="lift-name">Deficit push-ups</span><span class="cue">Hands on two dumbbells, chest sinks below your hands. <span class="failure">Stop 1 rep short</span></span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-elevated-pushup" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 sets</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="cB2"><span class="lift-body"><span class="lift-name">Low-incline DB fly</span><span class="cue">Bench at 15&ndash;30&deg;, load the bottom stretch</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-chest-fly" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 12&ndash;20</span></label></li>
+      <li data-ex="deficit-pushup"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Deficit push-ups</span><span class="cue">Hands on two dumbbells, chest sinks below your hands. <span class="failure">Stop 1 rep short</span></span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-elevated-pushup" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 sets</span></div></li>
+      <li data-ex="low-incline-fly"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Low-incline DB fly</span><span class="cue">Bench at 15&ndash;30&deg;, load the bottom stretch</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-chest-fly" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 12&ndash;20</span></div></li>
     </ul>
   </section>
 
-  <section class="day">
+  <section class="day" data-day="cC">
     <div class="day-head"><h2>Upper B &middot; chest priority</h2><span>Thursday</span></div>
     <ul class="lifts">
-      <li><label class="lift"><input type="checkbox" data-id="cC1"><span class="lift-body"><span class="lift-name">Incline DB press</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="cC2"><span class="lift-body"><span class="lift-name">Flat DB bench press</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 8&ndash;15</span></label></li>
-      <li><label class="lift"><input type="checkbox" data-id="cC3"><span class="lift-body"><span class="lift-name">Back, arms and side delts</span><span class="cue">Maintenance sets only</span></span><span class="reps">2 each</span></label></li>
+      <li data-ex="incline-press"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Incline DB press</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-incline-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">3 &times; 8&ndash;15</span></div></li>
+      <li data-ex="flat-press"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Flat DB bench press</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-bench-press" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 8&ndash;15</span></div></li>
+      <li data-ex="supported-row"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Chest-supported DB row</span><span class="cue">Maintenance only</span><a class="demo" href="https://www.muscleandstrength.com/exercises/incline-bench-two-arm-dumbbell-row.html" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 8&ndash;15</span></div></li>
+      <li data-ex="hammer-curl"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Hammer curl</span><span class="cue">Maintenance only</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-hammer-curl" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="skull-crusher"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Lying DB skull crusher</span><span class="cue">Maintenance only</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-skullcrusher" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 10&ndash;15</span></div></li>
+      <li data-ex="lateral-raise"><div class="lift"><button type="button" class="count"></button><span class="lift-body"><span class="lift-name">Lateral raise</span><span class="cue">Maintenance only</span><a class="demo" href="https://musclewiki.com/exercise/dumbbell-lateral-raise" target="_blank" rel="noopener">Watch demo</a></span><span class="reps">2 &times; 12&ndash;20</span></div></li>
     </ul>
   </section>
 
@@ -453,75 +512,569 @@ button.reset:hover { color: var(--ink); }
   </ul>
 </div>
 
+<!-- ============ PROGRESS (drawn by the script) ============ -->
+<div id="panel-progress" hidden></div>
+
 <footer class="fine">
   <p>Demo links were found through search and not opened to verify, so one may point at the wrong variation. Rep ranges and set counts follow the evidence review in this project; the easy week and the calorie target are standard coaching practice rather than trial findings.</p>
   <p>General information, not medical advice.</p>
-  <button type="button" class="reset" id="reset">Clear today&rsquo;s ticks</button>
 </footer>
 
 </div>
+<div id="toast" role="status"></div>
 
 <script>
 (function () {
   "use strict";
-  var KEY = "gym-plan-v1";
-  var panels = { base: document.getElementById("panel-base"), chest: document.getElementById("panel-chest") };
-  var tabs = { base: document.getElementById("tab-base"), chest: document.getElementById("tab-chest") };
-  var boxes = Array.prototype.slice.call(document.querySelectorAll('.lift input[type="checkbox"]'));
 
-  function today() {
-    var d = new Date();
-    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  /* ---------- What each lift trains ----------
+     1 = trained directly, 0.5 = helps out. `bw` lifts need no dumbbell.
+     Every data-ex in the plan above needs an entry here. Keep a key when a lift moves
+     day or program, so its history follows it; use a new key for a new movement. */
+  const EX = {
+    "flat-press":      { name: "Flat DB bench press", m: { chest: 1, triceps: 0.5 } },
+    "incline-press":   { name: "Incline DB press", m: { chest: 1, triceps: 0.5 } },
+    "fly":             { name: "DB fly", m: { chest: 1 } },
+    "low-incline-fly": { name: "Low-incline DB fly", m: { chest: 1 } },
+    "deficit-pushup":  { name: "Deficit push-ups", m: { chest: 1, triceps: 0.5 }, bw: true },
+    "pullover":        { name: "DB pullover", m: { chest: 1, back: 0.5 } },
+    "one-arm-row":     { name: "One-arm DB row", m: { back: 1, biceps: 0.5 } },
+    "supported-row":   { name: "Chest-supported DB row", m: { back: 1, biceps: 0.5 } },
+    "shoulder-press":  { name: "Seated DB shoulder press", m: { delts: 0.5, triceps: 0.5 } },
+    "lateral-raise":   { name: "Lateral raise", m: { delts: 1 } },
+    "incline-curl":    { name: "Incline DB curl", m: { biceps: 1 } },
+    "hammer-curl":     { name: "Hammer curl", m: { biceps: 1 } },
+    "overhead-ext":    { name: "Overhead DB triceps extension", m: { triceps: 1 } },
+    "skull-crusher":   { name: "Lying DB skull crusher", m: { triceps: 1 } },
+    "goblet-squat":    { name: "Goblet squat", m: { quads: 1, glutes: 0.5 } },
+    "split-squat":     { name: "Bulgarian split squat", m: { quads: 1, glutes: 1 }, bw: true },
+    "step-up":         { name: "Step-ups onto the bench", m: { quads: 1, glutes: 1 }, bw: true },
+    "rdl":             { name: "DB Romanian deadlift", m: { hams: 1, glutes: 1 } },
+    "single-rdl":      { name: "Single-leg RDL", m: { hams: 1, glutes: 1 }, bw: true },
+    "leg-curl":        { name: "DB leg curl", m: { hams: 1 } },
+    "single-calf":     { name: "Single-leg calf raise", m: { calves: 1 }, bw: true },
+    "calf-raise":      { name: "Calf raise", m: { calves: 1 }, bw: true }
+  };
+  const MUSCLES = [["chest", "Chest"], ["back", "Back"], ["delts", "Side delts"], ["biceps", "Biceps"], ["triceps", "Triceps"],
+    ["quads", "Quads"], ["hams", "Hamstrings"], ["glutes", "Glutes"], ["calves", "Calves"]];
+  const JOINTS = ["shoulder", "elbow", "wrist", "back", "hip", "knee", "ankle"];
+  const SLEEP = [[5, "5 or less"], [6, "6"], [7, "7"], [8, "8"], [9, "9+"]];
+  const TAPE = [["chest", "Chest"], ["arm", "Upper arm"], ["thigh", "Thigh"]];
+  const HARD_MAX = 2;          // 0-2 reps left counts as a hard set, 3+ does not
+  const BACKUP_DAYS = 84;      // check-ins carry 12 weeks of sessions; the backup file carries everything
+
+  /* ---------- Small helpers ---------- */
+  const $ = (id) => document.getElementById(id);
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    Object.entries(props || {}).forEach(([k, v]) => {
+      if (k.startsWith("on")) { el.addEventListener(k.slice(2), v); }
+      else if (k === "class") { el.className = v; }
+      else if (v !== null && v !== undefined && v !== false) { el.setAttribute(k, v === true ? "" : v); }
+    });
+    el.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
+    return el;
   }
+  function s(tag, attrs, text) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    if (text !== undefined) { el.textContent = text; }
+    return el;
+  }
+  // Dates are local "YYYY-MM-DD" strings; arithmetic is on whole day numbers, so no clock-change bugs.
+  const pad = (n) => String(n).padStart(2, "0");
+  function today() { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  const dayNum = (d) => { const p = d.split("-").map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 864e5; };
+  const fromNum = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+  const monday = (d) => { const n = dayNum(d); return fromNum(n - ((n + 3) % 7)); };
+  const plus = (d, n) => fromNum(dayNum(d) + n);
+  const validDate = (d) => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(dayNum(d)) && fromNum(dayNum(d)) === d;
+  const fmt = (d, wd) => new Date(dayNum(d) * 864e5).toLocaleDateString("en-US", Object.assign({ timeZone: "UTC", month: "short", day: "numeric" }, wd ? { weekday: "short" } : {}));
+  const r1 = (n) => String(Math.round(n * 10) / 10);
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const byDate = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
 
-  function read() {
+  let toastTimer;
+  function toast(msg) { $("toast").textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 5000); }
+
+  /* ---------- Storage ----------
+     sessions: [{ d, day, sleep, pain: [], lifts: { key: [[lb, reps, left], ...] } }], weights: { d: lb }, tape: { d: { chest, arm, thigh } } */
+  const KEY = "lift-log-v1";
+  const emptyLog = () => ({ v: 1, sessions: [], weights: {}, tape: {} });
+  function load() {
+    let raw = null;
     try {
-      var raw = window.localStorage.getItem(KEY);
-      if (!raw) { return { date: today(), ids: [] }; }
-      var saved = JSON.parse(raw);
-      if (!saved || saved.date !== today() || !Array.isArray(saved.ids)) { return { date: today(), ids: [] }; }
-      return saved;
+      raw = localStorage.getItem(KEY);
+      if (!raw) { return emptyLog(); }
+      const got = JSON.parse(raw);
+      if (!got || !Array.isArray(got.sessions)) { throw new Error("bad log"); }
+      return Object.assign(emptyLog(), got);
     } catch (e) {
-      return { date: today(), ids: [] };
+      // Never overwrite a log we could not read.
+      try { if (raw) { localStorage.setItem(KEY + "-unreadable", raw); } } catch (e2) { /* nothing more to do */ }
+      return emptyLog();
     }
   }
+  let log = load();
+  function save() {
+    log.sessions = log.sessions.filter((x) => Object.keys(x.lifts).length || x.sleep || x.pain);
+    try { localStorage.setItem(KEY, JSON.stringify(log)); return true; }
+    catch (e) { toast("Not saved: the phone refused storage. Share a check-in now so nothing is lost."); return false; }
+  }
+  if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
 
-  function write(state) {
-    try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode, or full */ }
+  /* ---------- The plan, read from the page ---------- */
+  const DAYS = {};
+  document.querySelectorAll("section.day").forEach((sec) => {
+    const id = sec.dataset.day;
+    DAYS[id] = {
+      id, sec, name: sec.querySelector("h2").textContent, weekday: sec.querySelector(".day-head span").textContent.split(" ")[0],
+      lifts: Array.from(sec.querySelectorAll("li[data-ex]")).map((li) => {
+        const m = li.querySelector(".reps").textContent.match(/(\d+)\s*(?:×\s*(\d+)–(\d+))?/);
+        return { li, ex: li.dataset.ex, sets: +m[1], hi: m[3] ? +m[3] : null };
+      })
+    };
+  });
+  const programDays = (p) => Object.values(DAYS).filter((d) => (p === "chest" ? d.id[0] === "c" || d.id === "bB" || d.id === "bD" : d.id[0] === "b"));
+  const exName = (k) => (EX[k] ? EX[k].name : k);
+  const dayName = (id) => (DAYS[id] ? DAYS[id].name : id);
+  const setCount = (x) => Object.values(x.lifts).reduce((n, a) => n + a.length, 0);
+  const plannedSets = (id) => (DAYS[id] ? DAYS[id].lifts.reduce((n, l) => n + l.sets, 0) : 0);
+  const trained = () => log.sessions.filter((x) => setCount(x)).sort(byDate);
+
+  /* ---------- Working out the stats ---------- */
+  // A week belongs to the chest block if its upper-body sessions do, else it follows the last one before it.
+  function programFor(week) {
+    const upper = trained().filter((x) => x.d < plus(week, 7) && x.day !== "bB" && x.day !== "bD");
+    const inWeek = upper.filter((x) => x.d >= week);
+    if (inWeek.length) { return inWeek.some((x) => x.day[0] === "c") ? "chest" : "base"; }
+    return upper.length && upper[upper.length - 1].day[0] === "c" ? "chest" : "base";
+  }
+  function weekStats(week) {
+    const program = programFor(week);
+    const all = log.sessions.filter((x) => x.d >= week && x.d < plus(week, 7)).sort(byDate);
+    const sessions = all.filter((x) => setCount(x));
+    const muscles = {};
+    MUSCLES.forEach(([k]) => { muscles[k] = { hard: 0, logged: 0, planned: 0 }; });
+    const add = (ex, field, n) => Object.entries((EX[ex] || { m: {} }).m).forEach(([k, f]) => { muscles[k][field] += f * n; });
+    programDays(program).forEach((d) => d.lifts.forEach((l) => add(l.ex, "planned", l.sets)));
+    sessions.forEach((x) => Object.entries(x.lifts).forEach(([ex, sets]) => {
+      add(ex, "logged", sets.length);
+      add(ex, "hard", sets.filter((y) => y[2] <= HARD_MAX).length);
+    }));
+    const weighIns = Object.keys(log.weights).filter((d) => d >= week && d < plus(week, 7));
+    return { week, program, all, sessions, muscles, target: programDays(program).length,
+      doneDays: new Set(sessions.map((x) => x.day)).size, weighIns: weighIns.length };
+  }
+  const topSet = (sets) => sets.reduce((a, b) => (b[0] > a[0] || (b[0] === a[0] && b[1] > a[1]) ? b : a));
+  function compareTop(now, then) {
+    if (now[0] > then[0] || (now[0] === then[0] && now[1] > then[1])) { return "up"; }
+    if (now[0] === then[0] && now[1] === then[1]) { return "same"; }
+    // Lighter now: level if the extra reps make up for it.
+    return now[0] < then[0] && now[0] * (1 + now[1] / 30) >= then[0] * (1 + then[1] / 30) ? "same" : "down";
+  }
+  // Latest session of each lift against the most recent one at least two weeks older.
+  function liftTrends() {
+    const by = {};
+    trained().forEach((x) => Object.entries(x.lifts).forEach(([ex, sets]) => { (by[ex] = by[ex] || []).push({ d: x.d, top: topSet(sets), sets }); }));
+    return Object.entries(by).map(([ex, runs]) => {
+      const last = runs[runs.length - 1];
+      const base = runs.filter((r) => dayNum(last.d) - dayNum(r.d) >= 14).pop() || null;
+      return { ex, last, base, dir: base ? compareTop(last.top, base.top) : null };
+    });
+  }
+  function weightWeeks() {
+    const by = {};
+    Object.entries(log.weights).forEach(([d, lb]) => { (by[monday(d)] = by[monday(d)] || []).push([dayNum(d), lb]); });
+    return Object.keys(by).sort().map((w) => ({ week: w, n: by[w].length, x: mean(by[w].map((p) => p[0])), avg: mean(by[w].map((p) => p[1])) }));
+  }
+  function weightRate(weeks) {
+    if (weeks.length < 2) { return null; }
+    const last = weeks[weeks.length - 1];
+    const first = weeks.find((w) => dayNum(last.week) - dayNum(w.week) <= 28);
+    return first === last ? null : { perWeek: (last.avg - first.avg) / ((dayNum(last.week) - dayNum(first.week)) / 7), since: first.week };
+  }
+  const setText = (y) => (y[0] ? r1(y[0]) + " lb × " : "bodyweight × ") + y[1];
+  const leftText = (n) => (n === 3 ? "3+" : n) + " left";
+  function setsText(sets) {
+    return sets.every((y) => y[0] === sets[0][0]) ? setText([sets[0][0], sets.map((y) => y[1]).join(", ")]) : sets.map(setText).join("; ");
   }
 
-  var state = read();
-  boxes.forEach(function (box) {
-    if (state.ids.indexOf(box.getAttribute("data-id")) !== -1) { box.checked = true; }
-    box.addEventListener("change", function () {
-      var id = box.getAttribute("data-id");
-      var at = state.ids.indexOf(id);
-      if (box.checked && at === -1) { state.ids.push(id); }
-      if (!box.checked && at !== -1) { state.ids.splice(at, 1); }
-      state.date = today();
-      write(state);
+  /* ---------- Check-in text and backup ----------
+     Backup records end in ";" so they still parse if pasting swallows the line breaks. */
+  function backupText(from) {
+    const out = ["LIFT BACKUP v1 (set = lb x reps @ reps left, 3 means 3+)"];
+    log.sessions.filter((x) => x.d >= from).sort(byDate).forEach((x) => {
+      out.push(["S", x.d, x.day, x.sleep ? "sleep=" + x.sleep : null, x.pain ? "pain=" + (x.pain.join(",") || "none") : null]
+        .concat(Object.entries(x.lifts).map(([ex, sets]) => ex + "=" + sets.map((y) => y[0] + "x" + y[1] + "@" + y[2]).join(",")))
+        .filter(Boolean).join(" ") + ";");
     });
-  });
+    Object.keys(log.weights).sort().forEach((d) => out.push("W " + d + " " + log.weights[d] + ";"));
+    Object.keys(log.tape).sort().forEach((d) => out.push("T " + d + " " + Object.entries(log.tape[d]).map((p) => p.join("=")).join(" ") + ";"));
+    out.push("END LIFT BACKUP");
+    return out.join("\n");
+  }
+  function parseBackup(text) {
+    const got = emptyLog();
+    const num = (v, lo, hi) => { const n = Number(v); return v !== "" && isFinite(n) && n >= lo && n <= hi ? n : null; };
+    for (const m of text.matchAll(/\b([SWT])\s+(\d{4}-\d\d-\d\d)\s+([^;]*);/g)) {
+      const [, kind, d, rest] = m;
+      if (!validDate(d)) { continue; }
+      const words = rest.trim().split(/\s+/);
+      if (kind === "W") { const lb = num(words[0], 50, 600); if (lb) { got.weights[d] = lb; } continue; }
+      const pairs = words.filter((w) => w.includes("=")).map((w) => w.split("="));
+      if (kind === "T") {
+        const t = {};
+        pairs.forEach(([k, v]) => { const n = num(v, 1, 100); if (n && TAPE.some((x) => x[0] === k)) { t[k] = n; } });
+        if (Object.keys(t).length) { got.tape[d] = t; }
+        continue;
+      }
+      if (!/^[a-z][A-Z]$/.test(words[0])) { continue; }
+      const x = { d, day: words[0], lifts: {} };
+      pairs.forEach(([k, v]) => {
+        if (k === "sleep") { x.sleep = num(v, 5, 9) || undefined; }
+        else if (k === "pain") { x.pain = v.split(",").filter((j) => JOINTS.includes(j)); }
+        else if (/^[a-z][a-z-]*$/.test(k)) {
+          const sets = v.split(",").map((y) => y.match(/^([\d.]+)x(\d+)@([0-3])$/)).filter(Boolean).map((y) => [+y[1], +y[2], +y[3]]);
+          if (sets.length && sets.every((y) => isFinite(y[0]))) { x.lifts[k] = sets; }
+        }
+      });
+      if (setCount(x) || x.sleep || x.pain) { got.sessions.push(x); }
+    }
+    return got;
+  }
+  // Adds only what this phone does not already have.
+  function mergeBackup(got) {
+    let n = 0;
+    got.sessions.forEach((x) => { if (!log.sessions.some((y) => y.d === x.d && y.day === x.day)) { log.sessions.push(x); n++; } });
+    ["weights", "tape"].forEach((k) => Object.keys(got[k]).forEach((d) => { if (!(d in log[k])) { log[k][d] = got[k][d]; n++; } }));
+    return n;
+  }
+  function weekLines(label, st) {
+    const out = [label + " (" + fmt(st.week) + " to " + fmt(plus(st.week, 6)) + ", " + (st.program === "chest" ? "chest block" : "base routine") + ")"];
+    out.push("Sessions: " + st.doneDays + " of " + st.target + (st.sessions.length ? " - " + st.sessions.map((x) => dayName(x.day) + " " + setCount(x) + "/" + plannedSets(x.day) + " sets").join(", ") : ""));
+    if (st.sessions.length) {
+      out.push("Hard sets (planned): " + MUSCLES.map(([k, n]) => n + " " + r1(st.muscles[k].hard) + (st.muscles[k].logged > st.muscles[k].hard ? " of " + r1(st.muscles[k].logged) + " logged" : "") + " (" + r1(st.muscles[k].planned) + ")").join(", "));
+    }
+    const slept = st.all.filter((x) => x.sleep);
+    if (slept.length) { out.push("Sleep before sessions: " + slept.map((x) => (x.sleep === 5 ? "5 or less" : x.sleep === 9 ? "9+" : x.sleep)).join(", ") + " h"); }
+    const asked = st.all.filter((x) => x.pain);
+    const sore = asked.filter((x) => x.pain.length);
+    if (asked.length) { out.push("Joint pain: " + (sore.length ? sore.map((x) => x.pain.join(" and ") + " (" + dayName(x.day) + ", " + fmt(x.d) + ")").join("; ") : "none")); }
+    return out;
+  }
+  function checkinText() {
+    const now = today(), wk = monday(now), runs = trained();
+    const out = ["Run: XCheckin", "", "Check-in " + now + (runs.length ? ", week " + ((dayNum(wk) - dayNum(monday(runs[0].d))) / 7 + 1) + " of logging" : ""), ""];
+    out.push(...weekLines("THIS WEEK SO FAR", weekStats(wk)), "", ...weekLines("LAST WEEK", weekStats(plus(wk, -7))), "");
+    out.push("Hard = 0-2 reps left. Helper muscles count half a set. Planned = every set in the program done.", "");
+    const t = liftTrends(), judged = t.filter((x) => x.base);
+    out.push("LIFTS" + (judged.length ? ": " + judged.filter((x) => x.dir === "up").length + " of " + judged.length + " up on 2+ weeks earlier" : ""));
+    if (!t.length) { out.push("None logged yet"); }
+    t.forEach((x) => out.push(exName(x.ex) + ": " + setText(x.last.top) + " @" + leftText(x.last.top[2]) + " on " + fmt(x.last.d) +
+      (x.base ? ", was " + setText(x.base.top) + " @" + leftText(x.base.top[2]) + " on " + fmt(x.base.d) + " - " + x.dir : ", too early to compare")));
+    const ww = weightWeeks(), rate = weightRate(ww);
+    out.push("", "BODYWEIGHT");
+    out.push(ww.length ? ww.slice(-5).map((w) => "week of " + fmt(w.week) + " " + r1(w.avg) + " lb (" + w.n + " weigh-in" + (w.n === 1 ? "" : "s") + ")").join(", ") : "None logged yet");
+    if (rate) { out.push("Trend: " + signedRate(rate) + " since the week of " + fmt(rate.since)); }
+    out.push("", "TAPE (inches)");
+    const td = Object.keys(log.tape).sort();
+    out.push(td.length ? td.slice(-4).map((d) => fmt(d) + ": " + TAPE.filter(([k]) => log.tape[d][k]).map(([k, n]) => n.toLowerCase() + " " + log.tape[d][k]).join(", ")).join("\n") : "None logged yet");
+    const from = plus(now, -BACKUP_DAYS);
+    if (log.sessions.some((x) => x.d < from)) { out.push("", "Backup below holds sessions from the last 12 weeks. Older ones are in earlier check-ins."); }
+    out.push("", backupText(from));
+    return out.join("\n");
+  }
+  const signedRate = (r) => (r.perWeek > 0 ? "+" : "") + (Math.round(r.perWeek * 100) / 100) + " lb a week";
 
-  document.getElementById("reset").addEventListener("click", function () {
-    boxes.forEach(function (box) { box.checked = false; });
-    state = { date: today(), ids: [] };
-    write(state);
-  });
+  /* ---------- Which date is being logged ---------- */
+  let logDate = today(), realDay = today();
+  const isPast = () => logDate !== today();
+  const sessionFor = (day, make) => {
+    let x = log.sessions.find((y) => y.d === logDate && y.day === day);
+    if (!x && make) { x = { d: logDate, day, lifts: {} }; log.sessions.push(x); }
+    return x;
+  };
+  function setDate(d) { logDate = validDate(d) && d <= today() ? d : today(); open = null; editing = null; drafts = {}; renderAll(); }
 
+  function renderLogbar() {
+    const bar = $("logbar"), past = isPast();
+    bar.className = "logbar" + (past ? " past" : "");
+    const weekday = new Date(dayNum(logDate) * 864e5).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
+    const program = current === "progress" ? null : current;
+    const due = program && programDays(program).find((d) => d.weekday === weekday);
+    bar.replaceChildren(
+      h("label", { for: "logdate" }, past ? "Logging a past day" : "Logging today"),
+      h("input", { id: "logdate", type: "date", value: logDate, max: today(), onchange: (e) => setDate(e.target.value) }),
+      past ? h("button", { type: "button", class: "btn", onclick: () => setDate(today()) }, "Back to today") : "",
+      due ? h("button", { type: "button", class: "btn jump", onclick: () => openDay(due.id) }, "Go to " + due.name.split(" · ")[0]) : "");
+  }
+  function openDay(id) {
+    const p = id[0] === "c" ? "chest" : "base";
+    if (current !== p) { history.pushState(null, "", "#" + p); show(p); }
+    DAYS[id].sec.scrollIntoView({ block: "start" });
+  }
+
+  /* ---------- Logging sets ---------- */
+  let open = null, editing = null, drafts = {}, error = "";
+
+  function lastTime(ex) {
+    const runs = trained().filter((x) => x.d < logDate && x.lifts[ex]);
+    return runs.length ? { d: runs[runs.length - 1].d, sets: runs[runs.length - 1].lifts[ex] } : null;
+  }
+  function draftFor(day, l) {
+    const id = day + l.ex;
+    if (drafts[id]) { return drafts[id]; }
+    const now = ((sessionFor(day) || { lifts: {} }).lifts[l.ex]) || [];
+    const prev = lastTime(l.ex), i = now.length;
+    if (editing !== null && now[editing]) { return (drafts[id] = { w: String(now[editing][0]), r: String(now[editing][1]) }); }
+    const same = prev && (prev.sets[i] || prev.sets[prev.sets.length - 1]);
+    const w = i ? now[i - 1][0] : prev ? prev.sets[0][0] : EX[l.ex].bw ? 0 : "";
+    const r = same ? same[1] : i ? now[i - 1][1] : "";
+    return (drafts[id] = { w: String(w), r: String(r) });
+  }
+  function saveSet(day, l, left) {
+    const d = drafts[day + l.ex];
+    const w = d.w.trim() === "" && EX[l.ex].bw ? 0 : parseFloat(d.w.replace(",", ".")), r = parseInt(d.r, 10);
+    if (!(w >= 0 && w <= 500) || (w === 0 && !EX[l.ex].bw)) { error = "Enter the dumbbell weight first."; return renderDay(day); }
+    if (!(r >= 1 && r <= 200)) { error = "Enter how many reps you did first."; return renderDay(day); }
+    const x = sessionFor(day, true), sets = x.lifts[l.ex] = x.lifts[l.ex] || [];
+    if (editing !== null && sets[editing]) { sets[editing] = [w, r, left]; } else { sets.push([w, r, left]); }
+    editing = null; error = ""; delete drafts[day + l.ex];
+    save(); renderDay(day);
+  }
+  function removeSet(day, l) {
+    const x = sessionFor(day);
+    x.lifts[l.ex].splice(editing, 1);
+    if (!x.lifts[l.ex].length) { delete x.lifts[l.ex]; }
+    editing = null; delete drafts[day + l.ex];
+    save(); renderDay(day);
+  }
+  function stepper(label, id, draft, field, step, mode) {
+    const input = h("input", { class: "field", id, inputmode: mode, autocomplete: "off", value: draft[field], oninput: (e) => { draft[field] = e.target.value; }, onfocus: (e) => e.target.select() });
+    const bump = (by) => () => { draft[field] = input.value = r1(Math.max(0, (parseFloat(input.value) || 0) + by)); };
+    return h("div", {}, h("label", { class: "cap", for: id }, label), h("div", { class: "stepper" },
+      h("button", { type: "button", class: "btn", "aria-label": label + ", down " + step, onclick: bump(-step) }, "−"), input,
+      h("button", { type: "button", class: "btn", "aria-label": label + ", up " + step, onclick: bump(step) }, "+")));
+  }
+  function logger(day, l) {
+    const sets = ((sessionFor(day) || { lifts: {} }).lifts[l.ex]) || [];
+    const prev = lastTime(l.ex), draft = draftFor(day, l), id = day + l.ex;
+    const maxed = prev && l.hi && prev.sets.length >= l.sets && prev.sets.every((y) => y[1] >= l.hi);
+    const n = editing !== null ? editing + 1 : sets.length + 1;
+    return h("div", { class: "logger" },
+      h("p", { class: "note" }, prev ? "Last time (" + fmt(prev.d) + "): " + setsText(prev.sets) : "First time logging this lift."),
+      maxed ? h("p", { class: "up" }, prev.sets[0][0] ? "You hit the top of the range on every set. Move up a dumbbell size." : "You hit the top of the range on every set. Add weight.") : "",
+      sets.map((y, i) => h("button", { type: "button", class: "setline" + (editing === i ? " editing" : ""), "aria-label": "Edit set " + (i + 1) + ", " + setText(y) + ", " + leftText(y[2]),
+        onclick: () => { editing = editing === i ? null : i; error = ""; delete drafts[id]; renderDay(day); } },
+        h("span", {}, "Set " + (i + 1)), h("span", {}, setText(y) + ", " + leftText(y[2])), h("span", {}, editing === i ? "Cancel" : "Edit"))),
+      h("div", { class: "entry" },
+        stepper(EX[l.ex].bw ? "lb each (0 = none)" : "lb per dumbbell", "w-" + id, draft, "w", 5, "decimal"),
+        stepper("Reps", "r-" + id, draft, "r", 1, "numeric")),
+      h("div", { class: "rir", role: "group", "aria-label": "Reps left in the tank" },
+        h("span", {}, "Reps left in the tank? Tap to " + (editing !== null ? "update" : "save") + " set " + n + "."),
+        h("div", { class: "chips even" }, [0, 1, 2, 3].map((k) => h("button", { type: "button", class: "btn", onclick: () => saveSet(day, l, k) }, k === 3 ? "3+" : String(k))))),
+      error ? h("p", { class: "err", role: "alert" }, error) : "",
+      editing !== null ? h("button", { type: "button", class: "btn quiet", onclick: () => removeSet(day, l) }, "Delete set " + n) : "");
+  }
+  function toggle(day, ex) { open = open === day + ex ? null : day + ex; editing = null; error = ""; drafts = {}; Object.keys(DAYS).forEach(renderDay); }
+
+  function sessionCheck(day) {
+    const x = sessionFor(day) || {};
+    const set = (fn) => () => { fn(sessionFor(day, true)); save(); renderDay(day); };
+    const chip = (label, on, fn) => h("button", { type: "button", class: "btn", "aria-pressed": String(!!on), onclick: set(fn) }, label);
+    return h("div", { class: "session-check" },
+      h("span", { class: "cap" }, "Hours slept last night"),
+      h("div", { class: "chips" }, SLEEP.map(([v, n]) => chip(n, x.sleep === v, (y) => { if (y.sleep === v) { delete y.sleep; } else { y.sleep = v; } }))),
+      h("span", { class: "cap" }, "Joint pain"),
+      h("div", { class: "chips", style: "margin-bottom:0" }, chip("None", x.pain && !x.pain.length, (y) => { if (y.pain && !y.pain.length) { delete y.pain; } else { y.pain = []; } }),
+        JOINTS.map((j) => chip(j[0].toUpperCase() + j.slice(1), x.pain && x.pain.includes(j), (y) => {
+          const p = y.pain || [];
+          y.pain = p.includes(j) ? p.filter((k) => k !== j) : p.concat(j);
+          if (!y.pain.length) { delete y.pain; }
+        }))));
+  }
+  function renderDay(day) {
+    const D = DAYS[day], x = sessionFor(day) || { lifts: {} };
+    D.lifts.forEach((l) => {
+      const n = (x.lifts[l.ex] || []).length, b = l.li.querySelector(".count"), isOpen = open === day + l.ex;
+      b.textContent = n + "/" + l.sets;
+      b.className = "count" + (n >= l.sets ? " full" : n ? " some" : "");
+      b.setAttribute("aria-label", exName(l.ex) + ", " + n + " of " + l.sets + " sets logged");
+      b.setAttribute("aria-expanded", String(isOpen));
+      const old = l.li.querySelector(".logger");
+      if (old) { old.remove(); }
+      if (isOpen) { l.li.append(logger(day, l)); }
+    });
+    const old = D.sec.querySelector(".session-check");
+    if (old) { old.remove(); }
+    D.sec.append(sessionCheck(day));
+  }
+  Object.values(DAYS).forEach((D) => D.lifts.forEach((l) => {
+    l.li.querySelector(".lift").addEventListener("click", (e) => { if (!e.target.closest("a")) { toggle(D.id, l.ex); } });
+  }));
+
+  /* ---------- Progress ---------- */
+  let shownWeek = null;
+  function weekCard() {
+    const wk = shownWeek || monday(today()), st = weekStats(wk), thisWeek = wk === monday(today());
+    const go = (n) => () => { shownWeek = plus(wk, n); renderProgress(); };
+    return h("section", { class: "card" },
+      h("div", { class: "card-top" },
+        h("button", { type: "button", class: "btn", "aria-label": "Previous week", onclick: go(-7) }, "‹"),
+        h("h2", {}, thisWeek ? "This week" : "Week of " + fmt(wk)),
+        h("button", { type: "button", class: "btn", "aria-label": "Next week", disabled: thisWeek, style: thisWeek ? "visibility:hidden" : null, onclick: go(7) }, "›")),
+      h("dl", { class: "stats" },
+        h("div", {}, h("dt", {}, "Sessions"), h("dd", {}, st.doneDays + " of " + st.target)),
+        h("div", {}, h("dt", {}, "Weigh-ins"), h("dd", {}, st.weighIns + " of 3")),
+        h("div", {}, h("dt", {}, "Program"), h("dd", {}, st.program === "chest" ? "Chest" : "Base"))),
+      MUSCLES.map(([k, name]) => { const m = st.muscles[k]; return h("div", { class: "bar" }, h("span", {}, name),
+        h("div", { class: "track" }, h("div", { class: "fill", style: "width:" + Math.min(100, m.planned ? m.hard / m.planned * 100 : 0) + "%" })),
+        h("span", { class: "num" }, r1(m.hard) + " / " + r1(m.planned))); }),
+      h("p", { class: "note", style: "margin:8px 0 0" }, "Hard sets done / planned for the week. A set is hard with 0–2 reps left; helper muscles count as half."));
+  }
+  function numberForm(fields, saveFn) {
+    const inputs = fields.map(([k, label, value]) => h("input", { class: "field", id: "f-" + k, inputmode: "decimal", autocomplete: "off", value: value || "" }));
+    return h("form", { class: "inline-form", onsubmit: (e) => { e.preventDefault(); saveFn(inputs.map((i) => (i.value.trim() === "" ? null : Number(i.value.replace(",", "."))))); } },
+      fields.map(([k, label], i) => h("label", { for: "f-" + k }, label, inputs[i])), h("button", { type: "submit", class: "btn primary" }, "Save"));
+  }
+  const when = () => (isPast() ? fmt(logDate) : "today");
+  function weightCard() {
+    const weeks = weightWeeks(), last = weeks[weeks.length - 1], rate = weightRate(weeks);
+    const chart = h("div", { class: "chart" });
+    const card = h("section", { class: "card" }, h("h2", {}, "Bodyweight"),
+      numberForm([["lb", "Morning weight " + when() + " (lb)", log.weights[logDate]]], ([lb]) => {
+        if (lb === null && log.weights[logDate]) { delete log.weights[logDate]; }
+        else if (!(lb >= 50 && lb <= 600)) { return toast("Enter a weight in pounds."); }
+        else { log.weights[logDate] = lb; }
+        if (save()) { toast(lb === null ? "Weigh-in removed." : "Saved " + r1(lb) + " lb for " + when() + "."); }
+        renderProgress();
+      }),
+      last ? h("p", {}, "Latest weekly average: " + r1(last.avg) + " lb (" + last.n + " weigh-in" + (last.n === 1 ? "" : "s") + ")." + (rate ? " Trend: " + signedRate(rate) + ", aiming for about +0.5." : "")) :
+        h("p", { class: "note", style: "margin:0" }, "Weigh in on 3 or more mornings a week. The weekly average is what counts."),
+      weeks.length > 1 ? chart : "");
+    card.draw = () => { if (weeks.length > 1) { drawWeight(chart, weeks.slice(-12)); } };
+    return card;
+  }
+  function drawWeight(box, weeks) {
+    const W = box.clientWidth || 340, H = 170, L = 38, R = 12, T = 10, B = 24;
+    const days = Object.entries(log.weights).map(([d, lb]) => [dayNum(d), lb]).filter((p) => p[0] >= dayNum(weeks[0].week));
+    const xs = days.map((p) => p[0]), ys = days.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), step = [1, 2, 5, 10, 20, 50, 100].find((k) => (Math.max(...ys) - Math.min(...ys)) / k <= 4) || 200;
+    const y0 = Math.floor(Math.min(...ys) / step) * step, y1 = Math.max(y0 + step, Math.ceil(Math.max(...ys) / step) * step);
+    const X = (v) => L + (v - x0) / (x1 - x0) * (W - L - R), Y = (v) => H - B - (v - y0) / (y1 - y0) * (H - T - B);
+    const svg = s("svg", { viewBox: "0 0 " + W + " " + H, height: H, role: "img", "aria-label": "Weekly average bodyweight: " + weeks.map((w) => fmt(w.week) + " " + r1(w.avg) + " lb").join(", ") });
+    for (let v = y0; v <= y1; v += step) {
+      svg.append(s("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--line)" }), s("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end" }, v));
+    }
+    svg.append(s("text", { x: L, y: H - 6 }, fmt(fromNum(x0))), s("text", { x: W - R, y: H - 6, "text-anchor": "end" }, fmt(fromNum(x1))));
+    days.forEach((p) => svg.append(s("circle", { cx: X(p[0]), cy: Y(p[1]), r: 2.5, fill: "var(--muted)", opacity: 0.55 })));
+    svg.append(s("polyline", { points: weeks.map((w) => X(w.x) + "," + Y(w.avg)).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round" }));
+    weeks.forEach((w) => svg.append(s("circle", { cx: X(w.x), cy: Y(w.avg), r: 4.5, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2 })));
+    const read = h("p", { class: "note", style: "margin:4px 0 0", "aria-live": "polite" }, "Tap a point for that week’s average.");
+    const pick = (e) => {
+      const px = (e.clientX - svg.getBoundingClientRect().left) * W / svg.getBoundingClientRect().width;
+      const w = weeks.reduce((a, b) => (Math.abs(X(b.x) - px) < Math.abs(X(a.x) - px) ? b : a));
+      read.textContent = "Week of " + fmt(w.week) + ": " + r1(w.avg) + " lb from " + w.n + " weigh-in" + (w.n === 1 ? "" : "s") + ".";
+    };
+    svg.addEventListener("pointermove", pick); svg.addEventListener("pointerdown", pick);
+    box.replaceChildren(h("div", { class: "key" }, h("span", {}, h("i"), "Weekly average"), h("span", {}, h("i", { class: "day" }), "One morning")), svg, read);
+  }
+  function liftCard() {
+    const t = liftTrends(), judged = t.filter((x) => x.base), word = { up: "▲ Up", same: "= Same", down: "▼ Down" };
+    return h("section", { class: "card" }, h("h2", {}, "Lifts"),
+      h("p", { class: "note" }, !t.length ? "Your best set on each lift will show here once you log a session." :
+        judged.length ? judged.filter((x) => x.dir === "up").length + " of " + judged.length + " lifts are up on two or more weeks earlier." : "Trends start once a lift has sessions two weeks apart."),
+      t.map((x) => h("div", { class: "row" }, h("div", {}, exName(x.ex), h("small", {}, x.base ? "Was " + setText(x.base.top) + " on " + fmt(x.base.d) : "Logged " + fmt(x.last.d))),
+        h("div", { class: "val" }, setText(x.last.top), x.dir ? h("small", {}, word[x.dir]) : ""))));
+  }
+  function tapeCard() {
+    const dates = Object.keys(log.tape).sort(), now = log.tape[logDate] || {}, last = dates[dates.length - 1];
+    const due = last ? 28 - (dayNum(today()) - dayNum(last)) : 0;
+    return h("section", { class: "card" }, h("h2", {}, "Tape, once a month"),
+      numberForm(TAPE.map(([k, n]) => [k, n + " (in)", now[k]]), (vals) => {
+        const t = {};
+        for (let i = 0; i < vals.length; i++) { if (vals[i] !== null) { if (!(vals[i] >= 1 && vals[i] <= 100)) { return toast("Enter tape sizes in inches."); } t[TAPE[i][0]] = vals[i]; } }
+        if (Object.keys(t).length) { log.tape[logDate] = t; } else if (log.tape[logDate]) { delete log.tape[logDate]; } else { return toast("Enter at least one size."); }
+        if (save()) { toast("Tape saved for " + when() + "."); }
+        renderProgress();
+      }),
+      h("p", { class: "note", style: dates.length ? null : "margin:0" }, !last ? "Take a first set now as your starting point. Relaxed arm, same spots each time." : due > 0 ? "Next one in " + due + " day" + (due === 1 ? "" : "s") + ". Judge size around week 10." : "Due now. Same spots as last time."),
+      TAPE.map(([k, n]) => {
+        const ds = dates.filter((d) => log.tape[d][k]);
+        if (!ds.length) { return ""; }
+        const a = log.tape[ds[0]][k], b = log.tape[ds[ds.length - 1]][k];
+        return h("div", { class: "row" }, h("div", {}, n), h("div", { class: "val" }, b + " in", ds.length > 1 ? h("small", {}, (b > a ? "+" : "") + Math.round((b - a) * 100) / 100 + " in since " + fmt(ds[0])) : ""));
+      }));
+  }
+  function historyCard() {
+    const runs = trained().reverse();
+    if (!runs.length) { return ""; }
+    const row = (x) => h("button", { type: "button", class: "row", onclick: () => { setDate(x.d); if (DAYS[x.day]) { openDay(x.day); } } },
+      h("span", {}, dayName(x.day), h("small", {}, fmt(x.d, true))), h("span", { class: "val" }, setCount(x) + " sets"));
+    return h("section", { class: "card" }, h("h2", {}, "Past sessions"), h("p", { class: "note" }, "Tap one to see or fix it."), runs.slice(0, 6).map(row),
+      runs.length > 6 ? h("details", { class: "more" }, h("summary", {}, "Show " + (runs.length - 6) + " more"), runs.slice(6).map(row)) : "");
+  }
+  async function shareCheckin(box) {
+    const text = checkinText();
+    box.value = text;
+    try { await navigator.clipboard.writeText(text); toast("Copied. Paste it into your project chat with Claude."); }
+    catch (e) {
+      box.closest("details").open = true; box.focus(); box.select();
+      toast("Could not copy by itself. The text is selected, so copy it from there.");
+    }
+  }
+  function shareCard() {
+    const box = h("textarea", { readonly: true, "aria-label": "Check-in text" });
+    const paste = h("textarea", { "aria-label": "Backup to restore", placeholder: "Paste a check-in or backup here" });
+    const file = h("input", { type: "file", accept: ".txt,text/plain", hidden: true, onchange: async () => { if (file.files[0]) { paste.value = await file.files[0].text(); restore(); } } });
+    function restore() {
+      const got = parseBackup(paste.value), found = got.sessions.length + Object.keys(got.weights).length + Object.keys(got.tape).length;
+      if (!found) { return toast("No backup found in that text."); }
+      const n = mergeBackup(got);
+      if (save()) { renderAll(); toast(!n ? "Everything in that backup is already here." : "Restored " + n + (n === 1 ? " entry." : " entries.") + (n < found ? " The rest were already here." : "")); }
+    }
+    return h("section", { class: "card" }, h("h2", {}, "Weekly check-in"),
+      h("p", { class: "note" }, "Copies your stats and a backup of your log, ready to paste to Claude."),
+      h("button", { type: "button", class: "btn primary wide", onclick: () => shareCheckin(box) }, "Share check-in"),
+      h("details", { class: "more", ontoggle: (e) => { if (e.target.open) { box.value = checkinText(); } } }, h("summary", {}, "See the text"), box),
+      h("details", { class: "more", style: "margin-top:0" }, h("summary", {}, "Back up or restore"),
+        h("p", { class: "note" }, "Your log lives only on this phone. Clearing Chrome’s site data erases it. Restoring adds missing entries and never overwrites."),
+        h("button", { type: "button", class: "btn wide", style: "margin-bottom:12px", onclick: () => {
+          const a = h("a", { href: URL.createObjectURL(new Blob([backupText("0000")], { type: "text/plain" })), download: "lift-backup-" + today() + ".txt" });
+          a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        } }, "Save full backup file"),
+        paste, file,
+        h("div", { class: "chips" }, h("button", { type: "button", class: "btn", onclick: restore }, "Restore from text"), h("button", { type: "button", class: "btn", onclick: () => file.click() }, "Restore from file"))));
+  }
+  function renderProgress() {
+    const w = weightCard();
+    $("panel-progress").replaceChildren(...[shareCard(), w, weekCard(), liftCard(), tapeCard(), historyCard()].filter(Boolean));
+    if (!$("panel-progress").hidden) { w.draw(); }
+  }
+
+  /* ---------- Tabs ---------- */
+  const TABS = ["base", "chest", "progress"];
+  let current = "base";
   function show(name) {
-    var which = panels[name] ? name : "base";
-    Object.keys(panels).forEach(function (key) {
-      panels[key].hidden = key !== which;
-      if (key === which) { tabs[key].setAttribute("aria-current", "page"); }
-      else { tabs[key].removeAttribute("aria-current"); }
+    current = TABS.includes(name) ? name : programFor(monday(today()));
+    TABS.forEach((k) => {
+      $("panel-" + k).hidden = k !== current;
+      if (k === current) { $("tab-" + k).setAttribute("aria-current", "page"); } else { $("tab-" + k).removeAttribute("aria-current"); }
     });
+    renderLogbar();
+    if (current === "progress") { renderProgress(); }
   }
+  function renderAll() { Object.keys(DAYS).forEach(renderDay); show(current); }
 
-  show(window.location.hash.replace("#", ""));
-  window.addEventListener("hashchange", function () {
-    show(window.location.hash.replace("#", ""));
-  });
+  show(location.hash.slice(1));
+  renderAll();
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  window.addEventListener("popstate", () => show(location.hash.slice(1)));
+  window.addEventListener("resize", () => { if (current === "progress" && !$("panel-progress").contains(document.activeElement)) { renderProgress(); } });
+  // The app can sit open overnight: come back to it on a new day and it logs to that day.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== realDay) { realDay = today(); shownWeek = null; setDate(realDay); } });
+  window.addEventListener("storage", (e) => { if (e.key === KEY) { log = load(); renderAll(); } });
 }());
 </script>
 <script>
