@@ -1,5 +1,5 @@
 /* Cache-first for the app shell, so the plan opens with no signal in the gym. */
-var CACHE = "gym-plan-v1";
+var CACHE = "gym-plan-v2";
 var SHELL = [
   "./",
   "./index.html",
@@ -11,7 +11,7 @@ var SHELL = [
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); })); }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -32,9 +32,9 @@ self.addEventListener("fetch", function (e) {
     caches.match(req).then(function (hit) {
       if (hit) {
         // refresh in the background, serve the cached copy now
-        fetch(req).then(function (res) {
-          if (res && res.ok) { caches.open(CACHE).then(function (c) { c.put(req, res.clone()); }); }
-        }).catch(function () {});
+        e.waitUntil(fetch(req).then(function (res) {
+          if (res && res.ok) { return caches.open(CACHE).then(function (c) { return c.put(req, res); }); }
+        }).catch(function () {}));
         return hit;
       }
       return fetch(req).then(function (res) {
